@@ -1,5 +1,30 @@
 ## 信创版-开发备忘录
 
+#### 2026-12-02
+
+- 表被锁（如执行`ALTER`/`CREATE`时一直卡住）时，查询能同时列出"阻塞进程"和"等待进程"
+
+```sql
+-- 1.查询能同时列出"阻塞进程"和"等待进程"
+SELECT
+blocking.pid AS 阻塞进程PID,
+blocked.pid AS  等待进程PID,
+blocked.query AS 被卡住的SQL,
+blocking.state AS 阻塞者状态,
+blocking.query AS 阻塞者的SQL
+FROM sys_stat_activity AS blocked
+JOIN sys_stat_activity AS blocking
+ON blocking.pid = ANY(sys_blocking_pids(blocked.pid))
+WHERE blocked.wait_event_type = 'Lock'
+AND (upper(blocking.query) LIKE 'ALTER%' OR  upper(blocking.query) LIKE 'CREATE%' )
+ORDER BY blocking.query_start;
+```
+
+```sql
+-- 2.强制结束该会话,释放锁
+SELECT sys_terminate_backend(阻塞进程PID);
+```
+
 #### 2026-11-23
 
 - `ilike`不兼容崖山与达梦数据库
