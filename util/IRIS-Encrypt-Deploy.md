@@ -3,7 +3,6 @@
 table td:first-of-type {
     word-break:keep-all;
 }
-
 /*超过1600 侧边显示目录*/
 @media screen and (min-width: 1600px) {
     .markdown-body>ul:first-of-type{
@@ -126,7 +125,11 @@ table td:first-of-type {
     nohup java -jar /dthealth/app/dthis/web/hisbase/bsp/service-0.0.1-SNAPSHOT.jar > /tmp/javalog.txt 2>&1 &
     ```
 
+    ![image-20260721100420514](IRIS-Encrypt-Deploy - Img\nohup.png)
+
     可通过 `/tmp/javalog.txt` 确认服务启动状态。若系统重启，需重新启动服务。
+
+    **注**：执行此步前，请确保已关闭旧服务并释放对应端口，否则会因端口被占用导致发布失败。
 
 6. （可选）配置开机自启（建议接口验证通过后再做）：
 
@@ -225,12 +228,12 @@ Compilation finished successfully in 0.154s.
   ![](http://hisui.cn/wp-content/uploads/2026/04/image10.png)
 
   联系信息科放开防火墙的28086，28087端口，可运行以下命令查看防火墙。
-  
+
   1. 运行查看端口命令：`firewall-cmd --list-ports `
   2. 运行永久放行（重启生效）命令：`firewall-cmd --permanent --add-port=28086/tcp `，`firewall-cmd --permanent --add-port=28087/tcp `
   3. 运行重载生效命令：`firewall-cmd --reload`  
   4. 然后在运行查看端口命令，看看有没有放开8086端口：`firewall-cmd --list-ports`
-  
+
 - **调用失败，疑似服务未启动**  
   请先确认 Java 服务进程是否正常运行。  
   ![](http://hisui.cn/wp-content/uploads/2026/04/image11.png)
@@ -247,4 +250,37 @@ Compilation finished successfully in 0.154s.
   A：请在 `Terminal` 中执行示例命令，再对比结果。  
   ![](http://hisui.cn/wp-content/uploads/2026/04/image13.png)
 
-- 
+- Q:端口提示已被占用，想重新发布如何处理？
+  
+  ![image-20260721100420514](IRIS-Encrypt-Deploy - Img\post.png)
+  
+  A：
+  
+  1. 查进程（有问题自行问AI解决）
+  
+  ```
+  # 查看 28086 端口占用及对应 PID
+  ss -tulpn | grep 28086
+  # 或
+  lsof -i:28086
+  # 或
+  netstat -tulpn | grep 28086
+  
+  # 查看该 jar 包对应的 Java 进程
+  ps -ef | grep service-0.0.1-SNAPSHOT.jar
+  ```
+  
+  2. 杀进程
+  
+  ```
+  # 正常结束（推荐先试）
+  kill <PID>
+  
+  # 强制结束（进程无响应时）
+  kill -9 <PID>
+  ```
+  
+  3. 重复第三部重新发布服
+  
+  
+  
