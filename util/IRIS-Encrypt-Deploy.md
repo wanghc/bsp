@@ -148,6 +148,8 @@ table td:first-of-type {
     ![](http://hisui.cn/wp-content/uploads/2026/04/image5.png)
 
     > 注意：服务发布成功后，请勿停止该进程，否则接口调用会失败。
+    >
+    > 注：因为Linux操作系统版本众多，开机启动命令有问题，自行问AI解决、
 
 ## 4. Cache/IRIS 导入与配置
 
