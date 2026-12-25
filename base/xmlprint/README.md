@@ -72,6 +72,7 @@ XML打印功能包含XML设计器与XML打印二部分，设计器设计好模�
      	  <tr><td>onPrintEnd</td><td>打印完成时回调方法</td></tr>
      	  <tr><td>PFlag</td><td>XML模板代码,打印方法自动加载XML模板内容。<br/>一次打印多个模板的时候，必传此配置值，避免模板覆盖的风险 <code style='color:red;'>20250805</code></td></tr>
      	  <tr><td>langCode</td><td>现PFlag一起使用，指定XML模板对应的语言代码。<br/>如果未定义对应语种模板时，使用原模板打印。如：EN <code style='color:red;'>20250805</code></td></tr>
+     	  <tr><td>watermark</td><td>打印水印。可直接传字符串（等价<code>{content:"xx"}</code>）或对象：<code>{content:"xx人民医院",fontSize:40,fontName:"宋体",color:"#CCCCCC",opacity:0.2,angle:-30,italic:false,rows:3,cols:3,gapX:0,gapY:0,startX:5,startY:5}</code><br/>content水印文字(必填,为空不打印)；fontSize字号(默认40)；fontName字体(默认宋体)；color颜色(默认#CCCCCC)；opacity透明度0-1(默认0.2)；angle旋转角度(默认-30)；italic斜体(默认false)；rows/cols平铺行列(默认1)；gapX/gapY平铺横/纵间隔%(默认0)；startX/startY起始位置%(默认5)<br/>水印自动设置Transparent=1+ItemType=1，每页重复打印 <code style='color:red;'>20251215</code></td></tr>
      	  </table>
      </li></ul></pre>
      </details>
@@ -108,6 +109,32 @@ XML打印功能包含XML设计器与XML打印二部分，设计器设计好模�
 
 
 ### 更新日志 ###
+
+#### 2026-12-15
+
+- LODOP打印支持水印 [7742458]
+
+- - `DHC_PrintByLodop` 第6入参 otherCfg 增加 `watermark` 配置项，可直接传字符串（等价`{content:"xx"}`）或对象；属性：content水印文字(必填,为空不打印)、fontSize(默认40)、fontName(默认宋体)、color(默认#CCCCCC)、opacity透明度0-1(默认0.2)、angle旋转角度(默认-30)、italic斜体(默认false)、rows/cols平铺行列(默认1)、gapX/gapY平铺间隔%(默认0)、startX/startY起始位置%(默认5)
+
+  ```js
+  // 全量配置示例
+  DHC_PrintByLodop(getLodop(),itmInfo,listInfo,ajson,"打印处方(带水印)",{
+    printListByText:true,
+    watermark:{
+      content:"xx人民医院", fontSize:40, fontName:"宋体", color:"#CCCCCC",
+      opacity:0.2, angle:-30, italic:false,
+      rows:3, cols:3,        // 3×3平铺
+      gapX:0, gapY:0,        // 平铺间隔%
+      startX:5, startY:5     // 起始位置%
+    }
+  });
+
+  // 简写：直接传字符串
+  DHC_PrintByLodop(getLodop(),itmInfo,listInfo,ajson,"打印处方(带水印)",
+    {printListByText:true, watermark:"xx人民医院"});
+  ```
+
+- - 水印自动设置`Transparent=1`+`ItemType=1`（透明背景、每页重复打印）；在打印内容生成后、`PRINT/PREVIEW`输出前添加，位置尺寸按纸张百分比计算；
 
 #### 2026-04-28
 
